@@ -33,3 +33,31 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Guarded Harness
+.venv/
+.uv-cache/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+dist/
+build/
+.guarded-harness/
+
+# Local agent instructions, task data and work logs
+.trellis/
+.agents/
+.codex/
+AGENTS.md
+/.gitattributes
+/guarded-harness-prompts.md
+/evidence/
+*.sqlite3
+*.sqlite3-*
+.DS_Store

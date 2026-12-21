@@ -1,0 +1,8 @@
+# Overlay for the existing provider-gateway project. Bind to the local host only.
+services:
+  provider-gateway:
+    ports: !override
+      - "127.0.0.1:28080:8080"
+    env_file:
+      - path: ${HARNESS_GATEWAY_ENV:?Use scripts/gateway.sh}
+        required: true

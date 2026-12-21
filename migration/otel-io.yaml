@@ -1,0 +1,37 @@
+# Merged after provider-model/otel-collector.langfuse.yaml. No prompt or response bodies.
+processors:
+  transform/gateway_io:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions:
+          - 'resource.attributes["service.name"] == "provider-gateway"'
+        statements:
+          - 'set(cache["request"], {})'
+          - 'set(cache["request"]["operation"], name)'
+          - 'set(cache["request"]["method"], attributes["http.request.method"])'
+          - 'set(cache["request"]["route"], attributes["http.route"])'
+          - 'set(cache["request"]["provider"], attributes["app.llm.provider"])'
+          - 'set(cache["request"]["model"], attributes["gen_ai.request.model"])'
+          - 'set(cache["request"]["request_id"], attributes["app.llm.request_id"])'
+          - 'set(cache["result"], {})'
+          - 'set(cache["result"]["duration_ms"], (end_time_unix_nano - start_time_unix_nano) / 1000000)'
+          - 'set(cache["result"]["http_status"], attributes["http.response.status_code"])'
+          - 'set(cache["result"]["outcome"], attributes["app.llm.outcome"])'
+          - 'set(cache["result"]["model"], attributes["gen_ai.response.model"])'
+          - 'set(cache["result"]["input_tokens"], attributes["gen_ai.usage.input_tokens"])'
+          - 'set(cache["result"]["output_tokens"], attributes["gen_ai.usage.output_tokens"])'
+          - 'set(cache["result"]["cached_input_tokens"], attributes["gen_ai.usage.cache_read.input_tokens"])'
+          - 'set(cache["result"]["reasoning_tokens"], attributes["gen_ai.usage.reasoning.output_tokens"])'
+          - 'set(cache["result"]["total_tokens"], attributes["gen_ai.usage.input_tokens"] + attributes["gen_ai.usage.output_tokens"]) where attributes["gen_ai.usage.input_tokens"] != nil and attributes["gen_ai.usage.output_tokens"] != nil'
+          # Langfuse v3 sums custom gen_ai.usage.* counters. Reasoning is already part
+          # of completion_tokens. Keep the breakdown in the output and metadata.
+          - 'set(attributes["app.llm.reasoning_tokens"], attributes["gen_ai.usage.reasoning.output_tokens"]) where attributes["gen_ai.usage.output_tokens"] != nil'
+          - 'delete_key(attributes, "gen_ai.usage.reasoning.output_tokens") where attributes["app.llm.reasoning_tokens"] != nil and attributes["gen_ai.usage.output_tokens"] != nil'
+          - 'set(cache["result"]["finish_reasons"], attributes["gen_ai.response.finish_reasons"])'
+          - 'set(attributes["langfuse.observation.input"], String(cache["request"])) where attributes["langfuse.observation.input"] == nil'
+          - 'set(attributes["langfuse.observation.output"], String(cache["result"])) where attributes["langfuse.observation.output"] == nil'
+service:
+  pipelines:
+    traces:
+      processors: [memory_limiter, attributes/scrub, transform/gateway_io, batch]

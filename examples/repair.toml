@@ -1,0 +1,7 @@
+writable = ["src"]
+target = "boundary"
+regression = ["suite"]
+
+[commands]
+boundary = ["python", "-m", "pytest", "-q", "test_price.py::test_boundary"]
+suite = ["python", "-m", "pytest", "-q"]

@@ -1,0 +1,22 @@
+# Local-only ports for the host CLI. Keep Langfuse credentials and volumes in provider-model.
+services:
+  langfuse-web:
+    environment:
+      # Next.js must bind both the UI and the internal telemetry network.
+      HOSTNAME: "0.0.0.0"
+  otel-collector:
+    labels:
+      local.guarded.io-config: "${HARNESS_IO_REVISION:-unversioned}"
+    command:
+      - --config=file:/etc/otelcol/config.yaml
+      - --config=file:/etc/otelcol/gateway-io.yaml
+    volumes:
+      - "${HARNESS_IO_CONFIG:?Use scripts/tracing.sh}:/etc/otelcol/gateway-io.yaml:ro"
+    # OrbStack cannot publish the OTLP ports from an internal-only network.
+    # Retain the internal service network and publish on host loopback only.
+    networks: !override [telemetry, otlp-host]
+    ports: !override
+      - "127.0.0.1:14317:4317"
+      - "127.0.0.1:14318:4318"
+networks:
+  otlp-host: {}

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "observability-sdk"
+version = "0.1.0"
+description = "Structured, correlated events with JSONL and optional OpenTelemetry export"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["opentelemetry-api>=1.30,<2"]
+
+[project.optional-dependencies]
+otel = ["opentelemetry-sdk>=1.30,<2", "opentelemetry-exporter-otlp-proto-grpc>=1.30,<2"]
+logging = ["structlog>=25,<27"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1",
+    "ruff>=0.12",
+    "mypy>=1.14",
+    "structlog>=25,<27",
+    "opentelemetry-sdk>=1.30,<2",
+    "opentelemetry-exporter-otlp-proto-grpc>=1.30,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["observability_sdk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF", "A", "PT"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["observability_sdk"]
+
+[[tool.mypy.overrides]]
+module = ["opentelemetry.exporter.otlp.proto.http.*"]
+ignore_missing_imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_packaging.py" = ["S603"]

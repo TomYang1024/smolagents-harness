@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "guarded-harness"
+version = "0.1.0"
+description = "Recoverable coding agent with human-approved writes and an auditable tool loop"
+requires-python = ">=3.11"
+dependencies = ["smolagents==1.26.1","observability-sdk>=0.1,<0.2","requests>=2.32.3,<3"]
+
+[project.optional-dependencies]
+otel = ["observability-sdk[otel]>=0.1,<0.2"]
+dev = ["pytest-asyncio>=1","structlog>=25,<27","opentelemetry-sdk>=1.30,<2","pytest>=8,<10", "ruff>=0.10", "mypy>=1.14"]
+
+[project.scripts]
+harness = "guarded_harness.cli:main"
+
+[tool.uv.workspace]
+members = ["packages/observability-sdk"]
+
+[tool.uv.sources]
+observability-sdk = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["guarded_harness"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = [".","packages/observability-sdk"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".trellis",".agents",".codex",".uv-cache","migration","packages"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I","B","UP"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["smolagents", "smolagents.*", "requests", "requests.*"]
+ignore_missing_imports = true

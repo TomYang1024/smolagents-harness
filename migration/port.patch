@@ -1,0 +1,40 @@
+diff --git a/compose.yaml b/compose.yaml
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -3,7 +3,7 @@
+ #   cp .env.example .env    # 填写密钥
+ #   docker compose up -d --build
+ #
+-# 暴露范围：网关默认绑定 127.0.0.1:8080（通过 GATEWAY_BIND 修改）。Collector 和
++# 暴露范围：网关默认绑定 127.0.0.1:28080（通过 GATEWAY_BIND 修改）。Collector 和
+ # Jaeger 不暴露公网端口；Jaeger UI 只绑定 127.0.0.1。使用 Docker Secrets 管理密钥时
+ # 追加 -f compose.secrets.yaml。
+ name: provider-gateway
+@@ -49,7 +49,7 @@
+       # 配置文件变更后通过滚动发布（重建容器）生效；密钥通过 .env 或 compose.secrets.yaml 注入
+       - ./config/providers.toml:/etc/provider-gateway/providers.toml:ro
+     ports:
+-      - "${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PUBLISHED_PORT:-8080}:8080"
++      - "${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PUBLISHED_PORT:-28080}:8080"
+     networks: [edge, telemetry]
+     depends_on:
+       otel-collector:
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -237,11 +237,13 @@
+ 
+ ## Docker
+ 
++Compose 默认发布到 `127.0.0.1:28080`，容器内部仍使用 8080。可通过 `GATEWAY_PUBLISHED_PORT` 自定义宿主机端口。
++
+ ```bash
+ cp .env.example .env            # 填写 Provider 密钥和 GATEWAY_API_KEYS
+ docker compose up -d --build --wait
+-curl -s localhost:8080/health/ready
+-curl -s localhost:8080/v1/chat -H "Authorization: Bearer $TOKEN" \
++curl -s localhost:28080/health/ready
++curl -s localhost:28080/v1/chat -H "Authorization: Bearer $TOKEN" \
+      -d '{"provider":"deepseek","model":"deepseek-flash","prompt":"你好"}'
+ open http://127.0.0.1:16686     # Jaeger UI（仅本机可访问）
+ ```
